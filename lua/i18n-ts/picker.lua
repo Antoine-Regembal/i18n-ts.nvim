@@ -81,12 +81,13 @@ function M.keys()
       win = {
         input = {
           keys = {
-            ["<c-y>"] = { "i18n_yank", mode = { "n", "i" } },
-            ["<a-i>"] = { "i18n_insert", mode = { "n", "i" } },
-            ["<c-e>"] = { "i18n_edit", mode = { "n", "i" } },
-            ["<c-x>"] = { "i18n_remove", mode = { "n", "i" } },
-            ["<a-u>"] = { "i18n_usages", mode = { "n", "i" } },
+            ["<c-y>"] = { "i18n_yank", mode = { "n", "i" }, desc = "yank" },
+            ["<a-i>"] = { "i18n_insert", mode = { "n", "i" }, desc = "insert" },
+            ["<c-e>"] = { "i18n_edit", mode = { "n", "i" }, desc = "edit" },
+            ["<c-x>"] = { "i18n_remove", mode = { "n", "i" }, desc = "remove" },
+            ["<a-u>"] = { "i18n_usages", mode = { "n", "i" }, desc = "usages" },
           },
+          footer_keys = { "<c-e>", "<c-x>", "<c-y>", "<a-i>", "<a-u>" },
         },
       },
     })
