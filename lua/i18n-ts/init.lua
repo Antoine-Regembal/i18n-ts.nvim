@@ -222,10 +222,14 @@ function M.key_at_cursor()
     return nil
   end
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-  local line = vim.api.nvim_get_current_line()
-  local hits = scanner.scan({ line }, project.compiled, row - 1)
+  local lnum = row - 1
+  local first = math.max(0, lnum - 1)
+  local lines = vim.api.nvim_buf_get_lines(0, first, lnum + 2, false)
+  local hits = vim.tbl_filter(function(hit)
+    return hit.lnum == lnum or hit.call_lnum == lnum
+  end, scanner.scan(lines, project.compiled, first))
   for _, hit in ipairs(hits) do
-    if col >= hit.col - 1 and col <= hit.call_end then
+    if hit.lnum == lnum and col >= hit.col - 1 and col <= hit.call_end then
       return hit.key, project
     end
   end

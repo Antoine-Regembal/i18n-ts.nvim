@@ -3,6 +3,13 @@
   <button>{{ t("common.actions.save") }}</button> <span>{{ t('home.title') }}</span>
   <p>{{ t(`dynamic.${key}`) }}</p>
   <p>{{ test('not.a.call') }} {{ t('missing.key') }}</p>
+  <Field
+    :label="
+      t(
+        'home.title'
+      )
+    "
+  />
 </template>
 <script setup lang="ts">
 const label = i18n.global.t('common.actions.cancel')

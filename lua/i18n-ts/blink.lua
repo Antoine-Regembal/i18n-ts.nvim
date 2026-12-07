@@ -20,7 +20,8 @@ end
 function source:get_completions(ctx, callback)
   local project = i18n.project(ctx.bufnr)
   local row, col = ctx.cursor[1], ctx.cursor[2]
-  local context = project and scanner.context(ctx.line:sub(1, col), project.cfg.functions)
+  local prev_line = row > 1 and vim.api.nvim_buf_get_lines(ctx.bufnr, row - 2, row - 1, false)[1] or nil
+  local context = project and scanner.context(ctx.line:sub(1, col), project.cfg.functions, prev_line)
   if not context then
     callback({ items = {}, is_incomplete_forward = false, is_incomplete_backward = false })
     return

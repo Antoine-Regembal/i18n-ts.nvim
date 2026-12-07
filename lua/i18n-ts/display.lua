@@ -39,6 +39,7 @@ function M.render(buf, project)
   if not first then
     return
   end
+  first = math.max(0, first - 1)
   local lines = vim.api.nvim_buf_get_lines(buf, first, last, false)
   local locale = project.locale
   local inline = cfg.display.mode == "inline"

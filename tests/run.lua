@@ -154,6 +154,7 @@ test("scanner finds t, $t, te and member calls, skips template literals and othe
     "common.actions.save",
     "home.title",
     "missing.key",
+    "home.title",
     "common.actions.cancel",
     "common.title",
   })
@@ -163,6 +164,27 @@ test("scanner reports 0-based key columns and the call end", function()
   local compiled = scanner.compile({ "t" })
   local hit = scanner.scan({ "x = t('a.b') + 1" }, compiled, 4)[1]
   eq({ hit.lnum, hit.col, hit.end_col, hit.call_end }, { 4, 7, 10, 11 })
+end)
+
+test("scanner finds a key on the line after an open call", function()
+  local compiled = scanner.compile({ "t" })
+  local hits = scanner.scan({ '  :label="', "    t(  ", "      'a.b'", "    )" }, compiled, 10)
+  eq(#hits, 1)
+  local hit = hits[1]
+  eq({ hit.key, hit.lnum, hit.call_lnum, hit.col, hit.end_col, hit.call_end }, { "a.b", 12, 11, 7, 10, 11 })
+end)
+
+test("scanner keeps call_lnum on the key line for one-line calls", function()
+  local hit = scanner.scan({ "x = t('a.b')" }, scanner.compile({ "t" }), 3)[1]
+  eq({ hit.lnum, hit.call_lnum }, { 3, 3 })
+end)
+
+test("scanner ignores open calls of other identifiers or without a quoted key next", function()
+  local compiled = scanner.compile({ "t" })
+  eq(#scanner.scan({ "test(", "  'a.b'" }, compiled, 0), 0)
+  eq(#scanner.scan({ "t(", "  key, 'a.b'" }, compiled, 0), 0)
+  eq(#scanner.scan({ "t(", "", "  'a.b'" }, compiled, 0), 0)
+  eq(#scanner.scan({ "t(" }, compiled, 0), 0)
 end)
 
 test("scanner accepts custom Lua patterns", function()
@@ -177,6 +199,9 @@ test("completion context only inside a translation call", function()
   eq(scanner.context('const a = $t("', fns), { start = 14, prefix = "" })
   eq(scanner.context("const a = test('x", fns), nil)
   eq(scanner.context("const a = t('done') + 1", fns), nil)
+  eq(scanner.context("    'common.ac", fns, "  t("), { start = 5, prefix = "common.ac" })
+  eq(scanner.context("    'x", fns, "  test("), nil)
+  eq(scanner.context("    'x", fns), nil)
 end)
 
 -- edit
